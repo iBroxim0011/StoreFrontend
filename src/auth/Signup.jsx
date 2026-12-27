@@ -1,7 +1,11 @@
 import { useState } from "react";
-import { Input } from "@heroui/react";
+import { useNavigate } from "react-router-dom";
+import { Input, toast, Toast } from "@heroui/react";
 import { FcGoogle } from "react-icons/fc";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
+
+import { useAuth } from "./useAuth"
+import { useNavigate } from "react-router-dom";
 
 function ErrorMessage({ show, children }) {
     return (
@@ -14,11 +18,13 @@ function ErrorMessage({ show, children }) {
 }
 
 function Signup() {
+    const { signup, login } = useAuth()
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [seePassword, setSeePassword] = useState(false);
     const PasswordIcon = seePassword ? IoMdEyeOff : IoMdEye;
+    navigate = useNavigate()
 
     const [errors, setErrors] = useState({
         name: false,
@@ -26,20 +32,21 @@ function Signup() {
         password: false,
     });
 
-    const handleSubmit = (e) => {
+    async function handleSubmit(e) {
         e.preventDefault();
-
         const nextErrors = {
             name: name.trim() === "",
             email: !email.trim() || !email.includes("@"),
             password: password.trim().length < 6,
         };
-
         setErrors(nextErrors);
-
-        const hasError = Object.values(nextErrors).some(Boolean);
-        if (!hasError) {
-            console.log("Signup ma'lumotlari:", { name, email, password });
+        try {
+            await signup(name, email, password)
+            await login(email, password)
+            navigate("/")
+        } catch (error) {
+            console.log(error);
+            toast.danger("Error")
         }
     };
 

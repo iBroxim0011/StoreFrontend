@@ -1,7 +1,12 @@
 import { useState } from "react";
-import { Input } from "@heroui/react";
+import { useNavigate } from "react-router-dom";
+import { Input, toast } from "@heroui/react";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import { FcGoogle } from "react-icons/fc";
+import { useAuth } from "./useAuth"
+import { ImOffice } from "react-icons/im";
+
+import { GoogleLogin } from "@react-oauth/google";
 
 function ErrorMessage({ show, children }) {
     return (
@@ -15,6 +20,7 @@ function ErrorMessage({ show, children }) {
 }
 
 function Login() {
+    const { login, googleLogin } = useAuth()
     const [loginEmail, setLoginEmail] = useState("");
     const [loginPassword, setLoginPassword] = useState("");
     const [seeLoginPassword, setSeeLoginPassword] = useState(false);
@@ -22,24 +28,33 @@ function Login() {
         email: false,
         password: false,
     });
+    navigate = useNavigate()
 
-    const handleLoginSubmit = (e) => {
+    async function handleLoginSubmit(e) {
         e.preventDefault();
-
         const nextErrors = {
             email: !loginEmail.trim() || !loginEmail.includes("@"),
             password: loginPassword.trim() === "",
         };
-
         setLoginErrors(nextErrors);
-
-        if (!nextErrors.email && !nextErrors.password) {
-            console.log("Login ma'lumotlari:", {
-                email: loginEmail,
-                password: loginPassword,
-            });
+        try {
+            await login(email, password)
+            navigate("/")
+        } catch (error) {
+            console.log(error);
+            toast.error(error)
         }
     };
+
+    async function handleGoogle(response) {
+        try {
+            await googleLogin(response.credential)
+            navigate("/")
+        } catch (errror) {
+            console.log(errror);
+            toast.danger("Google orqali kirish xato")
+        }
+    }
 
     return (
         <div className="w-full">
@@ -77,7 +92,7 @@ function Login() {
                     <span className="text-xs text-neutral-400 select-none">or continue with</span>
                     <div className="h-px flex-1 bg-neutral-200" />
                 </div>
-                <button type="button" className="w-full h-12 rounded-full border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors flex items-center justify-center gap-2.5 text-sm font-medium text-neutral-900 cursor-pointer"><FcGoogle className="w-5 h-5" /><span>Google</span></button>
+                <GoogleLogin onSuccess={handleGoogle} onError={() => toast("Google orqali kirishda xato")} />
             </form>
         </div>
     );
