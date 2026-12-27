@@ -5,7 +5,8 @@ import { FcGoogle } from "react-icons/fc";
 
 function ErrorMessage({ show, children }) {
     return (
-        <div className={`grid transition-all duration-300 ease-out ${show ? "grid-rows-[1fr] opacity-100 mt-1.5" : "grid-rows-[0fr] opacity-0 mt-0"}`}>
+        <div
+            className={`grid transition-all duration-300 ease-out ${show ? "grid-rows-[1fr] opacity-100 mt-1.5" : "grid-rows-[0fr] opacity-0 mt-0"}`}>
             <div className="overflow-hidden">
                 <p className={`ml-2 text-xs text-red-500 transition-transform duration-300 ease-out ${show ? "translate-y-0" : "-translate-y-1.5"}`}>{children}</p>
             </div>
@@ -46,7 +47,7 @@ function Login() {
                 <div>
                     <div
                         className={`w-full h-12 rounded-2xl px-3 flex items-center transition-colors duration-200 ${loginErrors.email ? "bg-red-50 border border-red-400" : "bg-[#eeeeee] border border-transparent focus-within:border-neutral-300"}`}>
-                        <ut type="email" aria-label="Email" placeholder="Email" value={loginEmail} onChange={(e) => {
+                        <Input type="email" aria-label="Email" placeholder="Email" value={loginEmail} onChange={(e) => {
                             setLoginEmail(e.target.value);
                             if (loginErrors.email) {
                                 setLoginErrors((prev) => ({ ...prev, email: false }));
