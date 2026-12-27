@@ -28,7 +28,7 @@ function Login() {
         email: false,
         password: false,
     });
-    navigate = useNavigate()
+    const navigate = useNavigate()
 
     async function handleLoginSubmit(e) {
         e.preventDefault();
@@ -38,11 +38,11 @@ function Login() {
         };
         setLoginErrors(nextErrors);
         try {
-            await login(email, password)
+            await login(loginEmail, loginPassword)
             navigate("/")
         } catch (error) {
             console.log(error);
-            toast.error(error)
+            toast.danger(error)
         }
     };
 

@@ -5,7 +5,6 @@ import { FcGoogle } from "react-icons/fc";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 
 import { useAuth } from "./useAuth"
-import { useNavigate } from "react-router-dom";
 
 function ErrorMessage({ show, children }) {
     return (
@@ -24,7 +23,7 @@ function Signup() {
     const [password, setPassword] = useState("");
     const [seePassword, setSeePassword] = useState(false);
     const PasswordIcon = seePassword ? IoMdEyeOff : IoMdEye;
-    navigate = useNavigate()
+    const navigate = useNavigate()
 
     const [errors, setErrors] = useState({
         name: false,

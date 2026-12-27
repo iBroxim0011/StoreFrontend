@@ -7,7 +7,7 @@ function ProtectedRoute({ children }) {
         return <p>loading...</p>
     }
     if (!user) {
-        return <Navigate to="/register/login" replace />
+        return <Navigate to="/register" replace />
     }
     return children
 }
