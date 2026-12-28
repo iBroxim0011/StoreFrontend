@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Input, toast, Toast } from "@heroui/react";
+import { Input, toast, Toast, Spinner } from "@heroui/react";
 import { FcGoogle } from "react-icons/fc";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 
 import { useAuth } from "./useAuth"
-
+import { GoogleLogin } from "@react-oauth/google";
 function ErrorMessage({ show, children }) {
     return (
         <div className={`grid transition-all duration-300 ease-out ${show ? "grid-rows-[1fr] opacity-100 mt-1.5" : "grid-rows-[0fr] opacity-0 mt-0"}`}>
@@ -17,7 +17,8 @@ function ErrorMessage({ show, children }) {
 }
 
 function Signup() {
-    const { signup, login } = useAuth()
+    const { signup, login, googleLogin } = useAuth()
+    const [laoding, setLoading] = useState(false)
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -36,9 +37,11 @@ function Signup() {
         const nextErrors = {
             name: name.trim() === "",
             email: !email.trim() || !email.includes("@"),
-            password: password.trim().length < 6,
+            password: password.trim().length < 8,
         };
         setErrors(nextErrors);
+        if (Object.values(nextErrors).some(Boolean)) return;
+        setLoading(true)
         try {
             await signup(name, email, password)
             await login(email, password)
@@ -46,8 +49,19 @@ function Signup() {
         } catch (error) {
             console.log(error);
             toast.danger("Error")
+        } finally {
+            setLoading(false)
         }
     };
+    async function handleGoogle(response) {
+        try {
+            await googleLogin(response.credential)
+            navigate("/")
+        } catch (error) {
+            console.log(error);
+            toast.danger("Google orqali kirish xato")
+        }
+    }
 
     return (
         <div>
@@ -90,7 +104,7 @@ function Signup() {
                     <ErrorMessage show={errors.password}> Password must be at least 6 characters</ErrorMessage>
                 </div>
 
-                <button type="submit" className="w-full h-12 rounded-2xl bg-[#111111] cursor-pointer text-white text-sm font-medium transition-colors">Create account</button>
+                <button type="submit" className="w-full h-12 rounded-2xl bg-[#111111] cursor-pointer text-white text-sm font-medium transition-colors">{laoding ? <Spinner color="current"/>: "Create account"}</button>
             </form>
 
             <div className="w-full mt-6">
@@ -100,10 +114,14 @@ function Signup() {
                     <div className="h-px flex-1 bg-neutral-200" />
                 </div>
 
-                <button type="button" className="w-full h-12 rounded-full border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors flex items-center justify-center gap-2.5 text-sm font-medium text-neutral-900 cursor-pointer">
-                    <FcGoogle className="w-5 h-5" />
-                    <p>Google</p>
-                </button>
+                <div className="flex justify-center">
+                    <GoogleLogin
+                        text="signin_with"
+                        shape="pill"
+                        onSuccess={handleGoogle}
+                        onError={() => toast.danger("Google orqali kirish xato")}
+                    />
+                </div>
             </div>
         </div>
     );

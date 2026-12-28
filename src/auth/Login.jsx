@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Input, toast } from "@heroui/react";
+import { Input, toast, Spinner } from "@heroui/react";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import { FcGoogle } from "react-icons/fc";
 import { useAuth } from "./useAuth"
@@ -21,6 +21,7 @@ function ErrorMessage({ show, children }) {
 
 function Login() {
     const { login, googleLogin } = useAuth()
+    const [loading, setLoading] = useState(false)
     const [loginEmail, setLoginEmail] = useState("");
     const [loginPassword, setLoginPassword] = useState("");
     const [seeLoginPassword, setSeeLoginPassword] = useState(false);
@@ -37,12 +38,20 @@ function Login() {
             password: loginPassword.trim() === "",
         };
         setLoginErrors(nextErrors);
+        setLoading(true)
         try {
             await login(loginEmail, loginPassword)
             navigate("/")
         } catch (error) {
-            console.log(error);
-            toast.danger(error)
+            const status = error.response.status;
+            const detail = error.response?.data?.detail;
+            if (!error.response) { toast.danger("Server disconnected") }
+            else if (status === 422) { toast.danger("Malumotlar notogri kiritilgan") }
+            else if (status === 403) { toast.warning("Google orqali login qiling") }
+            else if (status === 422) { toast.warning("Input orqali login qiling") }
+            else toast.danger(danger || "Xatolik yuz berdi")
+        } finally {
+            setLoading(false)
         }
     };
 
@@ -86,13 +95,20 @@ function Login() {
                     <ErrorMessage show={loginErrors.password}>Enter password</ErrorMessage>
                 </div>
 
-                <button type="submit" className="w-full h-12 rounded-2xl bg-[#111111] text-white text-sm font-medium transition-colors cursor-pointer">Log in</button>
+                <button type="submit" className="w-full h-12 rounded-2xl bg-[#111111] text-white text-sm font-medium transition-colors cursor-pointer">{loading ? <Spinner color="current" /> : "Log in "} </button>
                 <div className="flex items-center gap-3 pt-1">
                     <div className="h-px flex-1 bg-neutral-200" />
                     <span className="text-xs text-neutral-400 select-none">or continue with</span>
                     <div className="h-px flex-1 bg-neutral-200" />
                 </div>
-                <GoogleLogin onSuccess={handleGoogle} onError={() => toast("Google orqali kirishda xato")} />
+                <div className="flex justify-center">
+                    <GoogleLogin
+                        text="signin_with"
+                        shape="pill"
+                        onSuccess={handleGoogle}
+                        onError={() => toast.danger("Google orqali kirish xato")}
+                    />
+                </div>
             </form>
         </div>
     );

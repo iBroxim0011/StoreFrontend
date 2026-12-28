@@ -13,17 +13,17 @@ export function AuthProvider({ children }) {
             return
         }
         api
-            .get("/me")
+            .get("/auth/me")
             .then((res) => setUser(res.data))
             .catch((err) => localStorage.removeItem("token"))
             .finally(() => setLoading(false))
     }, [])
 
     async function login(email, password) {
-        const res = await api.post("/login", { email, password })
+        const res = await api.post("/auth/login", { email, password })
         localStorage.setItem("token", res.data.access_token)
         localStorage.setItem("refresh_token", res.data.refresh_token)
-        const me = await api.get("/me")
+        const me = await api.get("/auth/me")
         setUser(me.data)
     }
 
@@ -34,13 +34,13 @@ export function AuthProvider({ children }) {
     }
 
     async function signup(name, email, password) {
-        await api.post("/users", { name, email, password })
+        await api.post("/auth/signup", { name, email, password })
     }
     async function googleLogin(googleToken) {
-        const res = await api.post("/google", { token: googleToken })
+        const res = await api.post("/auth/google", { token: googleToken })
         localStorage.setItem("token", res.data.access_token)
         localStorage.setItem("refresh_token", res.data.refresh_token)
-        const me = await api.get("/me")
+        const me = await api.get("/auth/me")
         setUser(me.data)
     }
     return (

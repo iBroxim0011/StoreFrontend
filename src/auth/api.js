@@ -26,7 +26,7 @@ api.interceptors.response.use(
 
         if (!refreshToken) {
             localStorage.removeItem("token")
-            window.location.href = "/register/login"
+            window.location.href = "/register"
             return Promise.reject(error)
         }
 
@@ -38,7 +38,7 @@ api.interceptors.response.use(
         } catch (err) {
             localStorage.removeItem("token")
             localStorage.removeItem("refresh_token")
-            window.location.href = "/register/login"
+            window.location.href = "/register/"
             return Promise.reject(err)
         }
     }
